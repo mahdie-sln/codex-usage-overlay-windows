@@ -30,13 +30,12 @@ if (-not $cliPath) {
 Write-Host 'Codex account login' -ForegroundColor Cyan
 if ($ExpectedEmail) {
     Write-Host ('Sign in with this email: {0}' -f $ExpectedEmail) -ForegroundColor Cyan
-    Write-Host 'Enter the one-time code below on the OpenAI device page, then choose this email.'
+    Write-Host 'When a one-time code appears, open the device page yourself and choose this email.'
 } else {
-    Write-Host 'Complete the device authorization in your browser. This window never displays or stores your token.'
+    Write-Host 'When a one-time code appears, open the device page yourself. This window never displays or stores your token.'
 }
+Write-Host 'Device page: https://auth.openai.com/codex/device'
 Write-Host ''
-try { Start-Process -FilePath 'https://auth.openai.com/codex/device' }
-catch { Write-Host 'Open https://auth.openai.com/codex/device in your browser.' -ForegroundColor Yellow }
 & $cliPath login --device-auth
 $exitCode = $LASTEXITCODE
 Write-Host ''
@@ -53,6 +52,7 @@ if ($exitCode -eq 0) {
     }
 } else {
     Write-Host ('Login did not complete (exit code {0}).' -f $exitCode) -ForegroundColor Yellow
+    Write-Host 'If no code appeared, the device-code request failed. Check your connection and try again.' -ForegroundColor Yellow
 }
 Read-Host 'Press Enter to close'
 exit $exitCode

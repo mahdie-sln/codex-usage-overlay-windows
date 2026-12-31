@@ -18,7 +18,8 @@ displayed or logged by the overlay.
 The overlay also reads each `codex-auth` account snapshot in memory to obtain
 the existing access token. It sends read-only GET requests to OpenAI's usage
 and subscriptions endpoints for the available banked-reset count, paid-period
-date, and renewal status. Tokens and raw responses are never saved.
+date, renewal status, and usage windows missing from the CLI output. Tokens and
+raw responses are never saved.
 
 ## Network access
 
@@ -46,11 +47,13 @@ token and do not perform account-changing requests.
 The installed directory may contain:
 
 - `config.json`: non-secret user settings and optional account expiry dates.
-- `account-extras-cache.json`: account email, banked reset count, paid-period
-  date, and renewal status only; refreshed every five minutes.
+- `account-extras-cache.json`: account email, banked reset count, remaining
+  usage percentages and reset times, paid-period date, and renewal status only.
+  Normally reused for up to five minutes; refreshed sooner when CLI usage is
+  missing or the user explicitly refreshes.
 - `signed-out-accounts.json`: email and plan label reminders for local logins
   the user explicitly removed. It contains no authentication data.
-- `position.json`: the last overlay position.
+- `position.json`: the last overlay position and horizontal or vertical layout choice.
 - `runtime-status.json`: process state and active-account usage totals, without
   email addresses or credentials.
 - `warning-state.json`: warning deduplication state.
@@ -67,7 +70,7 @@ runs `codex-auth login --device-auth` in a visible terminal. No account-changing
 command runs without a corresponding user click.
 
 Clicking a signed-out reminder starts `codex-auth login --device-auth` in a
-visible terminal and opens OpenAI's device page. Codex displays a one-time code;
+visible terminal. The user opens OpenAI's device page when a code appears;
 the overlay cannot select an email or handle the password. When the selected
 email appears again in the local list, its
 reminder is removed. Right-click **Forget saved email** removes only the local

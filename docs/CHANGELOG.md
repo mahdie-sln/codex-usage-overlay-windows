@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.2.0
+
+- Added a draggable vertical strip with a layout toggle. CODEX text orientation
+  and account-panel direction follow the strip's side of the current monitor.
+- Adjusted account-panel height to the number of rows and refined its bottom
+  border and spacing.
+- Added a read-only usage fallback when `codex-auth list --api` omits an
+  account's 5-hour or weekly data.
+- Corrected paid-period and free-plan display for stale or grace-period
+  subscription responses.
+- Stopped opening a browser automatically during device login.
+
 ## v1.1.0
 
 - Read available banked resets from the OpenAI usage response, independently of

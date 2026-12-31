@@ -10,11 +10,11 @@ project-owned backend, analytics, or updater.
 | `CodexUsageOverlay.ps1` | Renders the no-activation WPF bar, account panel, and tray controls. |
 | `CodexOverlayWatcher.ps1` | Starts the overlay while Codex is running and stops it after Codex exits. |
 | `Get-CodexAccounts.ps1` | Runs `codex-auth list --api` and converts its table output to bounded JSON fields. |
-| `Get-AccountExtras.ps1` | Reads local account snapshots in memory and queries OpenAI usage and subscriptions endpoints for banked resets and the live paid-period date. |
+| `Get-AccountExtras.ps1` | Reads local account snapshots in memory and queries OpenAI usage and subscriptions endpoints for banked resets, the live paid-period date, and missing usage windows. |
 | `AccountStatus.ps1` | Calculates days from paid-access dates and validates the local signed-out email reminder file. |
 | `Switch-CodexAccount.ps1` | Revalidates a selected row, then performs one explicit account switch. |
 | `Remove-CodexAccount.ps1` | Revalidates the selected account and removes only that local login. |
-| `Start-CodexAuthLogin.ps1` | Opens device login for new accounts or browser login for a signed-out reminder. |
+| `Start-CodexAuthLogin.ps1` | Starts device login in a visible terminal for new accounts or signed-out reminders; the user opens the device page manually. |
 | `Install.ps1` / `Uninstall.ps1` | Manage per-user files, shortcuts, and the scheduled watcher task. |
 
 ## Runtime flow
@@ -25,7 +25,9 @@ project-owned backend, analytics, or updater.
 3. After explicit API consent, the overlay asks the usage reader for refreshed
    account data every 60 seconds by default.
 4. The reader invokes the separately installed `codex-auth` executable. Raw CLI
-   output stays in memory; only parsed usage fields reach the overlay.
+   output stays in memory; only parsed usage fields reach the overlay. If the
+   CLI omits a usage window, the extras helper can fill it from OpenAI's
+   read-only usage endpoint.
 5. Login, switch, and remove operations run only after an explicit UI action.
 
 ## Trust boundaries

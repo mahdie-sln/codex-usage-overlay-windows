@@ -65,6 +65,25 @@ try {
     Assert-Equal $errorAccount.fiveHour.statusCode '401' 'HTTP status code was not parsed.'
     Assert-Equal $errorAccount.weekly.status 'api_error' 'Named API error classification changed.'
     Assert-Equal $errorAccount.weekly.errorName 'rate_limit' 'Named API error was not parsed.'
+
+    $isolatedReader = Join-Path $testDirectory 'Get-CodexAccounts.ps1'
+    Copy-Item -LiteralPath $readerPath -Destination $isolatedReader
+    $fakeExtras = Join-Path $testDirectory 'Get-AccountExtras.ps1'
+    @(
+        'param([string]$CachePath, [switch]$Force)'
+        '$status = if ($Force) { ''not_paid'' } else { ''unavailable'' }'
+        '$fallback = [pscustomobject]@{ status = ''ok''; remainingPercent = 74; resetText = ''09:00''; resetEpochSeconds = 1800000000 }'
+        '[pscustomobject]@{ ok = $true; accounts = @([pscustomobject]@{ email = ''alpha@example.com''; subscriptionStatus = $status; fiveHour = $fallback; weekly = $fallback }, [pscustomobject]@{ email = ''beta@example.com''; subscriptionStatus = ''unavailable''; fiveHour = $fallback; weekly = $fallback }) } | ConvertTo-Json -Depth 4 -Compress'
+    ) | Set-Content -LiteralPath $fakeExtras -Encoding UTF8
+    $freshOutput = & $powerShellPath -NoLogo -NoProfile -ExecutionPolicy Bypass `
+        -File $isolatedReader -CodexAuthExecutable $fakeCliPath -ForceAccountExtras 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "Forced account refresh exited with code $LASTEXITCODE." }
+    $freshResult = ($freshOutput | Out-String).Trim() | ConvertFrom-Json
+    Assert-Equal $freshResult.accounts[0].plan 'Free' 'A fresh unpaid subscription did not override the stale CLI plan.'
+    Assert-Equal $freshResult.accounts[1].plan 'Plus' 'An account without a confirmed free status changed plans.'
+    Assert-Equal $freshResult.accounts[0].fiveHour.remainingPercent 68 'Fallback replaced valid CLI usage.'
+    Assert-Equal $freshResult.accounts[1].fiveHour.remainingPercent 74 'Missing 5-hour usage was not filled.'
+    Assert-Equal $freshResult.accounts[1].weekly.remainingPercent 74 'Missing weekly usage was not filled.'
 } finally {
     if ($testDirectory.StartsWith($expectedTempRoot, [StringComparison]::OrdinalIgnoreCase) -and
         (Test-Path -LiteralPath $testDirectory)) {

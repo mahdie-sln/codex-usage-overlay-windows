@@ -206,13 +206,17 @@ $xaml = @'
             </Setter>
         </Style>
     </Window.Resources>
-    <Grid Margin="3">
+    <Grid x:Name="LayoutGrid" Margin="3">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="0"/>
+        </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
-            <RowDefinition Height="32"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <Border x:Name="TopShell" Grid.Row="0" CornerRadius="9" Background="#EE111827"
+        <Border x:Name="TopShell" Grid.Row="0" Grid.Column="0" Height="32" CornerRadius="9" Background="#EE111827"
                 BorderBrush="#3FFFFFFF" BorderThickness="1">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.42" Color="#000000"/>
@@ -224,7 +228,7 @@ $xaml = @'
                     <ColumnDefinition Width="126"/>
                     <ColumnDefinition Width="1"/>
                     <ColumnDefinition Width="147"/>
-                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="26"/>
                 </Grid.ColumnDefinitions>
 
                 <Border x:Name="CodexButton" Grid.Column="0" Background="Transparent" Cursor="Hand"
@@ -262,15 +266,95 @@ $xaml = @'
                                FontFamily="Cascadia Mono, Consolas" FontSize="9.5" VerticalAlignment="Center"/>
                 </StackPanel>
 
-                <Border x:Name="DragHandle" Grid.Column="5" Background="Transparent" Cursor="SizeAll"
-                        ToolTip="Drag to move" Focusable="False">
-                    <TextBlock Text="&#x28FF;" Foreground="#64748B" FontSize="14"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
+                <Grid Grid.Column="5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="13"/>
+                        <ColumnDefinition Width="13"/>
+                    </Grid.ColumnDefinitions>
+                    <Border x:Name="HorizontalLayoutButton" Grid.Column="0" Background="Transparent"
+                            Cursor="Hand" ToolTip="Switch to vertical layout" Focusable="False">
+                        <TextBlock Text="&#x2195;" Foreground="#94A3B8" FontSize="12"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border x:Name="DragHandle" Grid.Column="1" Background="Transparent" Cursor="SizeAll"
+                            ToolTip="Drag to move" Focusable="False">
+                        <TextBlock Text="&#x28FF;" Foreground="#64748B" FontSize="12"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </Grid>
             </Grid>
         </Border>
 
-        <Border x:Name="AccountsPanel" Grid.Row="1" Visibility="Collapsed" Margin="0,4,0,4"
+        <Border x:Name="VerticalShell" Grid.Row="0" Grid.Column="1" Visibility="Collapsed"
+                Width="32" Height="266" CornerRadius="9" Background="#EE111827"
+                BorderBrush="#3FFFFFFF" BorderThickness="1" Padding="2" Focusable="False">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.42" Color="#000000"/>
+            </Border.Effect>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="52"/>
+                    <RowDefinition Height="1"/>
+                    <RowDefinition Height="90"/>
+                    <RowDefinition Height="1"/>
+                    <RowDefinition Height="90"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Border x:Name="VerticalCodexButton" Grid.Row="0" Background="Transparent" Cursor="Hand"
+                        ToolTip="Show accounts" Focusable="False">
+                    <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock x:Name="VerticalCodexLabel" Text="CODEX" Foreground="#F8FAFC" FontFamily="Segoe UI" FontSize="9.5"
+                                   FontWeight="SemiBold" HorizontalAlignment="Center">
+                            <TextBlock.LayoutTransform><RotateTransform Angle="270"/></TextBlock.LayoutTransform>
+                        </TextBlock>
+                        <TextBlock x:Name="VerticalChevron" Text="&#x25C2;" Foreground="#94A3B8"
+                                   FontSize="9" Margin="0,2,0,0" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Row="1" Background="#28FFFFFF" Margin="3,0"/>
+                <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="5h" Foreground="#94A3B8" FontFamily="Segoe UI" FontSize="9.5"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="VerticalFivePercent" Text="--%" Foreground="#E2E8F0"
+                               FontFamily="Cascadia Mono, Consolas" FontSize="10.5" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" Margin="0,7,0,0"/>
+                    <TextBlock x:Name="VerticalFiveReset" Text="--:--:--" Foreground="#94A3B8"
+                               FontFamily="Cascadia Mono, Consolas" FontSize="9" LineHeight="10"
+                               LineStackingStrategy="BlockLineHeight" TextAlignment="Center"
+                               HorizontalAlignment="Center" Margin="0,7,0,0"/>
+                </StackPanel>
+                <Border Grid.Row="3" Background="#28FFFFFF" Margin="3,0"/>
+                <StackPanel Grid.Row="4" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="7d" Foreground="#94A3B8" FontFamily="Segoe UI" FontSize="9.5"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="VerticalWeeklyPercent" Text="--%" Foreground="#E2E8F0"
+                               FontFamily="Cascadia Mono, Consolas" FontSize="10.5" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" Margin="0,7,0,0"/>
+                    <TextBlock x:Name="VerticalWeeklyReset" Text="--d --h" Foreground="#94A3B8"
+                               FontFamily="Cascadia Mono, Consolas" FontSize="9" LineHeight="10"
+                               LineStackingStrategy="BlockLineHeight" TextAlignment="Center"
+                               HorizontalAlignment="Center" Margin="0,7,0,0"/>
+                </StackPanel>
+                <Grid Grid.Row="5">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="14"/>
+                        <RowDefinition Height="12"/>
+                    </Grid.RowDefinitions>
+                    <Border x:Name="VerticalLayoutButton" Grid.Row="0" Background="Transparent"
+                            Cursor="Hand" ToolTip="Switch to horizontal layout" Focusable="False">
+                        <TextBlock Text="&#x2194;" Foreground="#94A3B8" FontSize="12"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border x:Name="VerticalDragHandle" Grid.Row="1" Background="Transparent"
+                            Cursor="SizeAll" ToolTip="Drag to move" Focusable="False">
+                        <TextBlock Text="&#x28FF;" Foreground="#64748B" FontSize="11"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Border x:Name="AccountsPanel" Grid.Row="1" Grid.Column="0" Visibility="Collapsed" Margin="0,4,0,4"
                 CornerRadius="10" Background="#FF111827" BorderBrush="#8064748B" BorderThickness="1"
                 Padding="7">
             <Border.Effect>
@@ -279,7 +363,7 @@ $xaml = @'
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="30"/>
-                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="1"/>
                     <RowDefinition Height="40"/>
                 </Grid.RowDefinitions>
@@ -338,6 +422,7 @@ $xaml = @'
 
 $xmlReader = [Xml.XmlNodeReader]::new([xml]$xaml)
 $window = [Windows.Markup.XamlReader]::Load($xmlReader)
+$layoutGrid = $window.FindName('LayoutGrid')
 $topShell = $window.FindName('TopShell')
 $codexButton = $window.FindName('CodexButton')
 $menuChevron = $window.FindName('MenuChevron')
@@ -348,6 +433,7 @@ $weeklyReset = $window.FindName('WeeklyReset')
 $topGrid = $window.FindName('TopGrid')
 $weeklySummary = $window.FindName('WeeklySummary')
 $dragHandle = $window.FindName('DragHandle')
+$horizontalLayoutButton = $window.FindName('HorizontalLayoutButton')
 $accountsPanel = $window.FindName('AccountsPanel')
 $accountsTitle = $window.FindName('AccountsTitle')
 $accountsScroll = $window.FindName('AccountsScroll')
@@ -355,8 +441,19 @@ $accountsHost = $window.FindName('AccountsHost')
 $panelStatus = $window.FindName('PanelStatus')
 $refreshButton = $window.FindName('RefreshButton')
 $newLoginButton = $window.FindName('NewLoginButton')
+$verticalShell = $window.FindName('VerticalShell')
+$verticalCodexButton = $window.FindName('VerticalCodexButton')
+$verticalCodexLabel = $window.FindName('VerticalCodexLabel')
+$verticalChevron = $window.FindName('VerticalChevron')
+$verticalFivePercent = $window.FindName('VerticalFivePercent')
+$verticalFiveReset = $window.FindName('VerticalFiveReset')
+$verticalWeeklyPercent = $window.FindName('VerticalWeeklyPercent')
+$verticalWeeklyReset = $window.FindName('VerticalWeeklyReset')
+$verticalDragHandle = $window.FindName('VerticalDragHandle')
+$verticalLayoutButton = $window.FindName('VerticalLayoutButton')
 $window.Opacity = 1.0
 $topShell.Opacity = $config.opacity
+$verticalShell.Opacity = $config.opacity
 $window.Topmost = [bool]$config.alwaysOnTop
 
 $brushConverter = [Windows.Media.BrushConverter]::new()
@@ -374,8 +471,10 @@ $brushTransparent = [Windows.Media.Brushes]::Transparent
 
 $script:collapsedHeight = 38.0
 $script:fullWindowWidth = 379.0
+$script:verticalWindowWidth = 38.0
+$script:verticalWindowHeight = 272.0
 $script:fullWeeklyColumnWidth = 147.0
-$script:fullDragColumnWidth = 18.0
+$script:fullDragColumnWidth = 26.0
 $script:compactMinimumWeeklyColumnWidth = 76.0
 $script:menuExpanded = $false
 $script:accounts = @()
@@ -405,6 +504,7 @@ $script:outsideClickMouseDown = $false
 $script:outsideClickTimer = $null
 $script:outsideClickIgnoreUntilUtc = [DateTime]::MinValue
 $script:removalPanelWasExpanded = $false
+$script:verticalPanelSide = 'left'
 
 function Get-SavedOverlayPosition {
     try {
@@ -413,7 +513,8 @@ function Get-SavedOverlayPosition {
         $left = [double]$saved.left
         $top = [double]$saved.top
         if ([double]::IsNaN($left) -or [double]::IsInfinity($left) -or [double]::IsNaN($top) -or [double]::IsInfinity($top)) { return $null }
-        return [pscustomobject]@{ left = $left; top = $top }
+        $layout = if ([string]$saved.layout -eq 'vertical') { 'vertical' } else { 'horizontal' }
+        return [pscustomobject]@{ left = $left; top = $top; layout = $layout }
     } catch {
         return $null
     }
@@ -421,19 +522,50 @@ function Get-SavedOverlayPosition {
 
 function Save-OverlayPosition {
     try {
+        $anchorLeft = if ($script:layout -eq 'vertical' -and $script:menuExpanded -and $script:verticalPanelSide -eq 'left') {
+            [double]$window.Left + $script:fullWindowWidth
+        } else { [double]$window.Left }
         $payload = [ordered]@{
-            left = [Math]::Round([double]$window.Left, 1)
+            left = [Math]::Round($anchorLeft, 1)
             top = [Math]::Round([double]$window.Top, 1)
+            layout = $script:layout
             savedAtUtc = [DateTime]::UtcNow.ToString('o')
         }
         $temporaryPath = $positionPath + '.tmp'
         [IO.File]::WriteAllText($temporaryPath, ($payload | ConvertTo-Json -Depth 3), [Text.UTF8Encoding]::new($false))
         Move-Item -LiteralPath $temporaryPath -Destination $positionPath -Force
-        $script:savedPosition = [pscustomobject]@{ left = $payload.left; top = $payload.top }
+        $script:savedPosition = [pscustomobject]@{ left = $payload.left; top = $payload.top; layout = $script:layout }
         Write-SafeLog -Level 'INFO' -Message ('Overlay moved: left={0} top={1}.' -f $payload.left, $payload.top)
     } catch {
         Write-SafeLog -Level 'WARN' -Message 'Overlay position could not be saved.'
     }
+}
+
+function Get-VerticalPanelSide {
+    param([double]$BarLeft, [double]$BarWidth, [double]$MonitorLeft, [double]$MonitorRight)
+    $monitorMiddle = ($MonitorLeft + $MonitorRight) / 2.0
+    if ($BarLeft + $BarWidth / 2.0 -ge $monitorMiddle) { return 'left' }
+    return 'right'
+}
+
+function Get-OverlayMonitorWorkArea {
+    param([double]$BarLeft, [double]$BarTop)
+    $fallback = [Windows.SystemParameters]::WorkArea
+    try {
+        $source = [Windows.PresentationSource]::FromVisual($window)
+        if (-not $source -or -not $source.CompositionTarget) { return $fallback }
+        $toDevice = $source.CompositionTarget.TransformToDevice
+        $fromDevice = $source.CompositionTarget.TransformFromDevice
+        $center = $toDevice.Transform([Windows.Point]::new(
+            $BarLeft + $script:verticalWindowWidth / 2.0,
+            $BarTop + $script:verticalWindowHeight / 2.0))
+        $screen = [Windows.Forms.Screen]::FromPoint([Drawing.Point]::new(
+            [int][Math]::Round($center.X), [int][Math]::Round($center.Y)))
+        $bounds = $screen.WorkingArea
+        $topLeft = $fromDevice.Transform([Windows.Point]::new($bounds.Left, $bounds.Top))
+        $bottomRight = $fromDevice.Transform([Windows.Point]::new($bounds.Right, $bounds.Bottom))
+        return [Windows.Rect]::new($topLeft, $bottomRight)
+    } catch { return $fallback }
 }
 
 function Position-Overlay {
@@ -441,33 +573,59 @@ function Position-Overlay {
     $virtualTop = [double][Windows.SystemParameters]::VirtualScreenTop
     $virtualRight = $virtualLeft + [double][Windows.SystemParameters]::VirtualScreenWidth
     $virtualBottom = $virtualTop + [double][Windows.SystemParameters]::VirtualScreenHeight
-    $maximumLeft = [Math]::Max($virtualLeft, $virtualRight - $window.Width)
     $maximumTop = [Math]::Max($virtualTop, $virtualBottom - $window.Height)
-
-    if ($script:savedPosition) {
-        $window.Left = [Math]::Max($virtualLeft, [Math]::Min($maximumLeft, [double]$script:savedPosition.left))
-        $window.Top = [Math]::Max($virtualTop, [Math]::Min($maximumTop, [double]$script:savedPosition.top))
-        return
-    }
-
     $workArea = [Windows.SystemParameters]::WorkArea
-    $window.Left = $workArea.Right - $window.Width - $config.rightMargin
-    $window.Top = $workArea.Top + $config.topMargin
+    $barWidth = if ($script:layout -eq 'vertical') { $script:verticalWindowWidth } else { [double]$window.Width }
+    $anchorLeft = if ($script:savedPosition) { [double]$script:savedPosition.left } else { $workArea.Right - $barWidth - $config.rightMargin }
+    $anchorTop = if ($script:savedPosition) { [double]$script:savedPosition.top } else { $workArea.Top + $config.topMargin }
+    $anchorLeft = [Math]::Max($virtualLeft, [Math]::Min($virtualRight - $barWidth, $anchorLeft))
+
+    if ($script:layout -eq 'vertical') {
+        $monitorArea = Get-OverlayMonitorWorkArea -BarLeft $anchorLeft -BarTop $anchorTop
+        $script:verticalPanelSide = Get-VerticalPanelSide -BarLeft $anchorLeft -BarWidth $script:verticalWindowWidth `
+            -MonitorLeft $monitorArea.Left -MonitorRight $monitorArea.Right
+        ([Windows.Media.RotateTransform]$verticalCodexLabel.LayoutTransform).Angle = if ($script:verticalPanelSide -eq 'left') { 90 } else { 270 }
+        $verticalChevron.Text = if ($script:verticalPanelSide -eq 'left') { [char]0x25C2 } else { [char]0x25B8 }
+        $verticalCodexButton.ToolTip = if ($script:menuExpanded) { 'Hide accounts' } else { 'Show accounts to the ' + $script:verticalPanelSide }
+    }
+    if ($script:layout -eq 'vertical' -and $script:menuExpanded) {
+        if ($script:verticalPanelSide -eq 'left') {
+            $layoutGrid.ColumnDefinitions[0].Width = [Windows.GridLength]::new($script:fullWindowWidth)
+            $layoutGrid.ColumnDefinitions[1].Width = [Windows.GridLength]::new($script:verticalWindowWidth - 6.0)
+            [Windows.Controls.Grid]::SetColumn($accountsPanel, 0)
+            [Windows.Controls.Grid]::SetColumn($verticalShell, 1)
+            $accountsPanel.Margin = [Windows.Thickness]::new(0, 0, 4, 0)
+            $window.Left = $anchorLeft - $script:fullWindowWidth
+        } else {
+            $layoutGrid.ColumnDefinitions[0].Width = [Windows.GridLength]::new($script:verticalWindowWidth - 6.0)
+            $layoutGrid.ColumnDefinitions[1].Width = [Windows.GridLength]::new($script:fullWindowWidth)
+            [Windows.Controls.Grid]::SetColumn($verticalShell, 0)
+            [Windows.Controls.Grid]::SetColumn($accountsPanel, 1)
+            $accountsPanel.Margin = [Windows.Thickness]::new(4, 0, 0, 0)
+            $window.Left = $anchorLeft
+        }
+        $window.Left = [Math]::Max($virtualLeft, [Math]::Min([Math]::Max($virtualLeft, $virtualRight - $window.Width), $window.Left))
+    } else {
+        $window.Left = $anchorLeft
+    }
+    $window.Top = [Math]::Max($virtualTop, [Math]::Min($maximumTop, $anchorTop))
 }
 
 function Reset-OverlayPosition {
-    if (Test-Path -LiteralPath $positionPath -PathType Leaf) { Remove-Item -LiteralPath $positionPath -Force }
     $script:savedPosition = $null
     Position-Overlay
+    Save-OverlayPosition
 }
 
 function Set-FullCollapsedBarWidth {
+    if ($script:layout -eq 'vertical') { return }
     $topGrid.ColumnDefinitions[4].Width = [Windows.GridLength]::new($script:fullWeeklyColumnWidth)
     $topGrid.ColumnDefinitions[5].Width = [Windows.GridLength]::new($script:fullDragColumnWidth)
     $window.Width = $script:fullWindowWidth
 }
 
 function Update-CollapsedBarWidth {
+    if ($script:layout -eq 'vertical') { return }
     if ($script:menuExpanded) { Set-FullCollapsedBarWidth; return }
     try {
         # Measure the weekly summary without the fixed grid-column constraint so
@@ -486,19 +644,61 @@ function Update-CollapsedBarWidth {
 }
 
 $script:savedPosition = Get-SavedOverlayPosition
+$script:layout = if ($script:savedPosition -and $script:savedPosition.layout -eq 'vertical') { 'vertical' } else { 'horizontal' }
+
+function Apply-OverlayLayout {
+    if ($script:layout -eq 'vertical') {
+        $topShell.Visibility = [Windows.Visibility]::Collapsed
+        $verticalShell.Visibility = [Windows.Visibility]::Visible
+        [Windows.Controls.Grid]::SetRow($accountsPanel, 0)
+        $layoutGrid.RowDefinitions[0].Height = [Windows.GridLength]::Auto
+        $window.Width = $script:verticalWindowWidth
+        $window.Height = $script:verticalWindowHeight
+        $layoutGrid.ColumnDefinitions[0].Width = [Windows.GridLength]::new(0)
+        $layoutGrid.ColumnDefinitions[1].Width = [Windows.GridLength]::new($script:verticalWindowWidth - 6.0)
+        [Windows.Controls.Grid]::SetColumn($verticalShell, 1)
+    } else {
+        $verticalShell.Visibility = [Windows.Visibility]::Collapsed
+        $topShell.Visibility = [Windows.Visibility]::Visible
+        [Windows.Controls.Grid]::SetRow($accountsPanel, 1)
+        [Windows.Controls.Grid]::SetColumn($accountsPanel, 0)
+        $accountsPanel.Margin = [Windows.Thickness]::new(0, 4, 0, 4)
+        $layoutGrid.ColumnDefinitions[0].Width = [Windows.GridLength]::new(1, [Windows.GridUnitType]::Star)
+        $layoutGrid.ColumnDefinitions[1].Width = [Windows.GridLength]::new(0)
+        $window.Height = $script:collapsedHeight
+        Update-CollapsedBarWidth
+    }
+    Position-Overlay
+}
+
+Apply-OverlayLayout
 
 function Get-ExpandedWindowHeight {
-    $workAreaHeight = [double][Windows.SystemParameters]::WorkArea.Height
-    $rowHeight = [Math]::Min(520.0, [Math]::Max(62.0, [double]$script:accounts.Count * 56.0))
-    # Four extra pixels keep the bottom border and shadow inside the window at
-    # every display scale instead of letting them blend into the window edge.
-    return [Math]::Min([Math]::Max(177.0, $script:collapsedHeight + 94.0 + $rowHeight), [Math]::Max(220.0, $workAreaHeight - 12.0))
+    # Measure the newly rendered rows directly. The ScrollViewer can retain its
+    # previous desired height until the next layout pass after a refresh.
+    $rowWidth = [Math]::Max(1.0, $script:fullWindowWidth - 30.0)
+    $rowHeight = 0.0
+    foreach ($child in $accountsHost.Children) {
+        $child.Measure([Windows.Size]::new($rowWidth, [double]::PositiveInfinity))
+        $rowHeight += [double]$child.DesiredSize.Height
+    }
+    $accountsScroll.Height = [Math]::Min([double]$accountsScroll.MaxHeight, [Math]::Ceiling($rowHeight))
+
+    # Panel chrome: 8 px margins, 16 px border/padding, 30 px header,
+    # 1 px divider, and 40 px footer. The window adds 32 px for the top bar,
+    # 6 px for its outer grid, and 9 px to contain the bottom shadow.
+    if ($script:layout -eq 'vertical') {
+        return [Math]::Max($script:verticalWindowHeight + 9.0, 110.0 + [double]$accountsScroll.Height)
+    }
+    return 142.0 + [double]$accountsScroll.Height
 }
 
 function Update-ExpandedWindowSize {
     if (-not $script:menuExpanded) { return }
-    $availableScrollHeight = [Math]::Max(58.0, [double][Windows.SystemParameters]::WorkArea.Height - 150.0)
+    $heightReserve = if ($script:layout -eq 'vertical') { 130.0 } else { 165.0 }
+    $availableScrollHeight = [Math]::Max(58.0, [double][Windows.SystemParameters]::WorkArea.Height - $heightReserve)
     $accountsScroll.MaxHeight = [Math]::Min(520.0, $availableScrollHeight)
+    if ($script:layout -eq 'vertical') { $window.Width = $script:fullWindowWidth + $script:verticalWindowWidth }
     $window.Height = Get-ExpandedWindowHeight
     Position-Overlay
 }
@@ -632,6 +832,8 @@ $notifyIcon.Visible = $true
 $contextMenu = [Windows.Forms.ContextMenuStrip]::new()
 $showItem = [Windows.Forms.ToolStripMenuItem]::new('Hide overlay')
 $accountsItem = [Windows.Forms.ToolStripMenuItem]::new('Show accounts')
+$layoutItem = [Windows.Forms.ToolStripMenuItem]::new('Vertical layout')
+$layoutItem.Checked = $script:layout -eq 'vertical'
 $refreshItem = [Windows.Forms.ToolStripMenuItem]::new('Refresh now')
 $resetPositionItem = [Windows.Forms.ToolStripMenuItem]::new('Move to top-right')
 $autostartItem = [Windows.Forms.ToolStripMenuItem]::new('Start automatically with Codex')
@@ -640,6 +842,7 @@ $exitItem = [Windows.Forms.ToolStripMenuItem]::new('Exit')
 $autostartItem.Checked = Test-Autostart
 $null = $contextMenu.Items.Add($showItem)
 $null = $contextMenu.Items.Add($accountsItem)
+$null = $contextMenu.Items.Add($layoutItem)
 $null = $contextMenu.Items.Add($refreshItem)
 $null = $contextMenu.Items.Add($resetPositionItem)
 $null = $contextMenu.Items.Add([Windows.Forms.ToolStripSeparator]::new())
@@ -795,7 +998,7 @@ function Get-AccountEndInfo {
             }
         } catch { }
     }
-    $summary = Get-AccountEndSummary -EndDate $endDate
+    $summary = Get-AccountEndSummary -EndDate $endDate -ActivePaidSubscription:($source -eq 'automatic_period' -and $Account.subscriptionStatus -eq 'ok')
     $summary | Add-Member -NotePropertyName source -NotePropertyValue $source
     $summary | Add-Member -NotePropertyName willRenew -NotePropertyValue $Account.willRenew
     return $summary
@@ -1002,6 +1205,19 @@ function Format-Countdown {
     return ('{0:00}:{1:00}:{2:00}' -f [Math]::Floor($span.TotalHours), $span.Minutes, $span.Seconds)
 }
 
+function Format-VerticalCountdown {
+    param($Usage, [ValidateSet('fiveHour', 'weekly')][string]$Kind)
+    $countdown = Format-Countdown -Usage $Usage -Kind $Kind
+    if ($countdown -match '^(?<hours>\d+):(?<minutes>\d{2}):(?<seconds>\d{2})$') {
+        return ('{0}h{3}{1}m{3}{2}s' -f $Matches.hours, $Matches.minutes, $Matches.seconds, "`n")
+    }
+    if ($countdown -match '^(?<days>\d+)d (?<hours>\d+)h$') {
+        return ('{0}d{2}{1}h' -f $Matches.days, $Matches.hours, "`n")
+    }
+    if ($countdown -eq 'due now') { return "due`nnow" }
+    return $countdown
+}
+
 function Get-UsageBrush {
     param($Usage)
     if ($null -eq $Usage) { return $brushUnavailable }
@@ -1025,6 +1241,10 @@ function Get-UsageBarText {
 function Update-CountdownDisplay {
     $fiveReset.Text = Format-Countdown -Usage $script:fiveHourUsage -Kind 'fiveHour'
     $weeklyReset.Text = Format-Countdown -Usage $script:weeklyUsage -Kind 'weekly'
+    $verticalFiveReset.Text = Format-VerticalCountdown -Usage $script:fiveHourUsage -Kind 'fiveHour'
+    $verticalWeeklyReset.Text = Format-VerticalCountdown -Usage $script:weeklyUsage -Kind 'weekly'
+    $verticalFiveReset.ToolTip = $fiveReset.Text
+    $verticalWeeklyReset.ToolTip = $weeklyReset.Text
 }
 
 function Update-UsageDisplay {
@@ -1032,6 +1252,12 @@ function Update-UsageDisplay {
     $weeklyPercent.Text = Get-UsageBarText $script:weeklyUsage
     $fivePercent.Foreground = Get-UsageBrush $script:fiveHourUsage
     $weeklyPercent.Foreground = Get-UsageBrush $script:weeklyUsage
+    $verticalFivePercent.Text = $fivePercent.Text
+    $verticalWeeklyPercent.Text = $weeklyPercent.Text
+    $verticalFivePercent.FontSize = if ($verticalFivePercent.Text -eq 'error') { 8.5 } else { 10.5 }
+    $verticalWeeklyPercent.FontSize = if ($verticalWeeklyPercent.Text -eq 'error') { 8.5 } else { 10.5 }
+    $verticalFivePercent.Foreground = $fivePercent.Foreground
+    $verticalWeeklyPercent.Foreground = $weeklyPercent.Foreground
 
     $availablePercentages = @()
     if ($script:fiveHourUsage -and $script:fiveHourUsage.status -eq 'ok') { $availablePercentages += [int]$script:fiveHourUsage.remainingPercent }
@@ -1043,6 +1269,7 @@ function Update-UsageDisplay {
         elseif ($minimum -le 20) { $topShell.BorderBrush = $brushWarning20 }
         else { $topShell.BorderBrush = $brushBorderNormal }
     } else { $topShell.BorderBrush = $brushBorderNormal }
+    $verticalShell.BorderBrush = $topShell.BorderBrush
 
     Update-CountdownDisplay
     Update-CollapsedBarWidth
@@ -1195,16 +1422,11 @@ function New-AccountRow {
 
     $endInfo = Get-AccountEndInfo -Account $Account
     $resetCountText = if ($null -ne $Account.bankedResets) { [string]$Account.bankedResets } else { '--' }
-    $dateText = if ($endInfo.endDate -and $endInfo.source -eq 'automatic_period' -and $endInfo.willRenew -eq $true) {
-        'Renews: {0}' -f $endInfo.daysText
-    } elseif ($endInfo.endDate -and $endInfo.source -eq 'automatic_period' -and $endInfo.willRenew -eq $false) {
-        [string]$endInfo.daysText
-    } elseif ($endInfo.endDate -and $endInfo.source -eq 'automatic_period') {
-        'Period: {0}' -f $endInfo.daysText
-    } elseif ($endInfo.endDate) { 'Manual: {0}' -f $endInfo.daysText }
+    $dateText = if ($endInfo.endDate -or $endInfo.daysText -eq 'Date unavailable') { [string]$endInfo.daysText }
       elseif ($Account.subscriptionStatus -eq 'auth_error') { 'Sign in to update' }
       else { 'Date unavailable' }
-    $planParts = @([string]$Account.plan, $resetCountText, $dateText)
+    $displayPlan = Get-AccountPlanLabel -Plan ([string]$Account.plan) -SubscriptionStatus ([string]$Account.subscriptionStatus)
+    $planParts = @($displayPlan, $resetCountText, $dateText)
     $planText = $planParts -join ' | '
     $plan = [Windows.Controls.TextBlock]::new()
     $plan.Text = $planText; $plan.Foreground = if ($Account.active) { Get-Brush '#BFDBFE' } else { Get-Brush '#94A3B8' }
@@ -1323,11 +1545,33 @@ function Set-AccountsPanelExpanded {
         $menuChevron.Text = [char]0x25BE
         $codexButton.ToolTip = 'Show accounts'
         $accountsItem.Text = 'Show accounts'
-        $window.Height = $script:collapsedHeight
         if ($null -ne $script:outsideClickTimer) { $script:outsideClickTimer.Stop() }
-        Update-CollapsedBarWidth
-        Position-Overlay
+        Apply-OverlayLayout
     }
+}
+
+function Set-OverlayLayout {
+    param([ValidateSet('horizontal', 'vertical')][string]$Layout)
+    if ($script:layout -eq $Layout) { return }
+    $wasExpanded = [bool]$script:menuExpanded
+    if ($wasExpanded) { Set-AccountsPanelExpanded -Expanded $false }
+    $workArea = [Windows.SystemParameters]::WorkArea
+    $oldLeftGap = [double]$window.Left - [double]$workArea.Left
+    $oldRightGap = [double]$workArea.Right - [double]$window.Left - [double]$window.Width
+    $top = [double]$window.Top
+    $script:layout = $Layout
+    Apply-OverlayLayout
+    $newLeft = if ($oldRightGap -le $oldLeftGap) {
+        [double]$workArea.Right - [double]$window.Width - $oldRightGap
+    } else {
+        [double]$workArea.Left + $oldLeftGap
+    }
+    $script:savedPosition = [pscustomobject]@{ left = $newLeft; top = $top; layout = $Layout }
+    Position-Overlay
+    Save-OverlayPosition
+    $layoutItem.Checked = $Layout -eq 'vertical'
+    if ($wasExpanded) { Set-AccountsPanelExpanded -Expanded $true }
+    Write-SafeLog -Level 'INFO' -Message ('Overlay layout changed to {0}.' -f $Layout)
 }
 
 function Apply-RefreshError {
@@ -1419,6 +1663,7 @@ function Apply-AccountsResult {
 }
 
 function Start-UsageRefresh {
+    param([switch]$ForceAccountExtras)
     if (-not [bool]$config.apiUsageConsent) { Apply-RefreshError -ErrorCode 'api_consent_required'; return }
     if ($script:switchProcess -and -not $script:switchProcess.HasExited) { return }
     if ($script:refreshProcess -and -not $script:refreshProcess.HasExited) { return }
@@ -1429,6 +1674,7 @@ function Start-UsageRefresh {
         $startInfo.FileName = $powerShellPath
         if ($accountsReaderPath.Contains('"')) { throw 'invalid-path' }
         $arguments = '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{0}"' -f $accountsReaderPath
+        if ($ForceAccountExtras) { $arguments += ' -ForceAccountExtras' }
         if ([string]$config.codexAuthExecutable) {
             $cli = [string]$config.codexAuthExecutable
             if ($cli.Contains('"')) { throw 'invalid-path' }
@@ -1662,7 +1908,7 @@ function Start-NewLogin {
             $arguments += ' -CodexAuthExecutable "{0}"' -f $cli
         }
         Start-Process -FilePath $powerShellPath -ArgumentList $arguments -WorkingDirectory $installDirectory -WindowStyle Normal
-        $panelStatus.Text = if ($ExpectedEmail) { 'Device login opened | enter code, then choose selected email' } else { 'Device login opened | enter code to continue' }
+        $panelStatus.Text = 'Login terminal opened | open device page after code appears'
         Write-SafeLog -Level 'INFO' -Message 'Login window opened by user request.'
     } catch {
         $panelStatus.Text = 'Login window could not be opened.'
@@ -1673,14 +1919,23 @@ function Start-NewLogin {
 $application = [Windows.Application]::new()
 $application.ShutdownMode = [Windows.ShutdownMode]::OnExplicitShutdown
 
-$dragHandle.add_MouseLeftButtonDown({
+$dragAction = {
     param($sender, $eventArgs)
     if ([bool]$config.clickThrough -or $eventArgs.ChangedButton -ne [Windows.Input.MouseButton]::Left) { return }
     $eventArgs.Handled = $true
-    try { $window.DragMove(); Save-OverlayPosition } catch { }
-})
+    try { $window.DragMove(); Save-OverlayPosition; Position-Overlay } catch { }
+}
+$dragHandle.add_MouseLeftButtonDown($dragAction)
+$verticalDragHandle.add_MouseLeftButtonDown($dragAction)
+$horizontalLayoutButton.add_MouseLeftButtonUp({ param($sender, $eventArgs) $eventArgs.Handled = $true; Set-OverlayLayout -Layout 'vertical' })
+$verticalLayoutButton.add_MouseLeftButtonUp({ param($sender, $eventArgs) $eventArgs.Handled = $true; Set-OverlayLayout -Layout 'horizontal' })
+$horizontalLayoutButton.add_MouseEnter({ $horizontalLayoutButton.Background = Get-Brush '#334F8EF7' })
+$horizontalLayoutButton.add_MouseLeave({ $horizontalLayoutButton.Background = $brushTransparent })
+$verticalLayoutButton.add_MouseEnter({ $verticalLayoutButton.Background = Get-Brush '#334F8EF7' })
+$verticalLayoutButton.add_MouseLeave({ $verticalLayoutButton.Background = $brushTransparent })
 $codexButton.add_MouseLeftButtonUp({ param($sender, $eventArgs) $eventArgs.Handled = $true; Set-AccountsPanelExpanded -Expanded (-not $script:menuExpanded) })
-$refreshButton.add_MouseLeftButtonUp({ param($sender, $eventArgs) $eventArgs.Handled = $true; $panelStatus.Text = 'Refreshing all accounts...'; Start-UsageRefresh })
+$verticalCodexButton.add_MouseLeftButtonUp({ param($sender, $eventArgs) $eventArgs.Handled = $true; Set-AccountsPanelExpanded -Expanded (-not $script:menuExpanded) })
+$refreshButton.add_MouseLeftButtonUp({ param($sender, $eventArgs) $eventArgs.Handled = $true; $panelStatus.Text = 'Refreshing all accounts...'; Start-UsageRefresh -ForceAccountExtras })
 $newLoginButton.add_MouseLeftButtonUp({ param($sender, $eventArgs) $eventArgs.Handled = $true; Start-NewLogin })
     $refreshButton.add_MouseEnter({ $refreshButton.Background = Get-Brush '#334F8EF7' })
     $refreshButton.add_MouseLeave({ $refreshButton.Background = Get-Brush '#263B82F6' })
@@ -1695,8 +1950,9 @@ $accountsItem.add_Click({
     if (-not $window.IsVisible) { $window.Show(); $showItem.Text = 'Hide overlay' }
     Set-AccountsPanelExpanded -Expanded (-not $script:menuExpanded)
 })
+$layoutItem.add_Click({ Set-OverlayLayout -Layout $(if ($script:layout -eq 'vertical') { 'horizontal' } else { 'vertical' }) })
 $notifyIcon.add_MouseClick({ param($sender, $eventArgs) if ($eventArgs.Button -eq [Windows.Forms.MouseButtons]::Left) { $showItem.PerformClick() } })
-$refreshItem.add_Click({ $panelStatus.Text = 'Refreshing all accounts...'; Start-UsageRefresh })
+$refreshItem.add_Click({ $panelStatus.Text = 'Refreshing all accounts...'; Start-UsageRefresh -ForceAccountExtras })
 $resetPositionItem.add_Click({
     try { Reset-OverlayPosition; Write-SafeLog -Level 'INFO' -Message 'Overlay position reset to top-right.' }
     catch { Write-SafeLog -Level 'ERROR' -Message 'Overlay position could not be reset.' }

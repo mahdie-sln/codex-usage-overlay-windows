@@ -1,6 +1,7 @@
 param(
     [string]$CodexAuthExecutable = '',
-    [switch]$SkipAccountExtras
+    [switch]$SkipAccountExtras,
+    [switch]$ForceAccountExtras
 )
 
 $ErrorActionPreference = 'Stop'
@@ -199,7 +200,8 @@ try {
             $extrasPath = Join-Path $PSScriptRoot 'Get-AccountExtras.ps1'
             if (Test-Path -LiteralPath $extrasPath -PathType Leaf) {
                 $cachePath = Join-Path $PSScriptRoot 'account-extras-cache.json'
-                $extras = (& $extrasPath -CachePath $cachePath | ConvertFrom-Json)
+                $needUsageFallback = @($accounts | Where-Object { $_.fiveHour.status -ne 'ok' -or $_.weekly.status -ne 'ok' }).Count -gt 0
+                $extras = (& $extrasPath -CachePath $cachePath -Force:($ForceAccountExtras -or $needUsageFallback) | ConvertFrom-Json)
                 if ($extras.ok) {
                     $lookup = @{}
                     foreach ($item in @($extras.accounts)) { $lookup[[string]$item.email] = $item }
@@ -216,6 +218,9 @@ try {
                             $account.willRenew = $item.willRenew
                             $account.checkedAtUtc = $item.checkedAtUtc
                             $account.subscriptionStatus = $item.subscriptionStatus
+                            if ($account.fiveHour.status -ne 'ok' -and $item.fiveHour -and $item.fiveHour.status -eq 'ok') { $account.fiveHour = $item.fiveHour }
+                            if ($account.weekly.status -ne 'ok' -and $item.weekly -and $item.weekly.status -eq 'ok') { $account.weekly = $item.weekly }
+                            if ($item.subscriptionStatus -eq 'not_paid') { $account.plan = 'Free' }
                         }
                     }
                 }

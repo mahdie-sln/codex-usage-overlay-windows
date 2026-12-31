@@ -18,6 +18,7 @@ $requiredFiles = @(
     'docs\THIRD_PARTY_NOTICES.md', 'docs\TESTING.md',
     'docs\CHANGELOG.md',
     'tests\Test-UsageParser.ps1', 'tests\Test-AccountStatus.ps1',
+    'tests\Test-OverlayLayout.ps1',
     'tools\Build-Release.ps1',
     'docs\images\hero.png', 'docs\images\step-1-download.png',
     'docs\images\step-2-powershell.png', 'docs\images\step-3-install.png',

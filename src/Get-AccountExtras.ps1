@@ -10,6 +10,27 @@ $cacheSeconds = 300
 
 function Write-SafeResult($Value) { $Value | ConvertTo-Json -Depth 5 -Compress }
 
+function Convert-ApiUsageWindow($Window) {
+    if ($null -eq $Window -or $null -eq $Window.used_percent -or $null -eq $Window.reset_at) { return $null }
+    try {
+        $used = [double]::Parse([string]$Window.used_percent, [Globalization.CultureInfo]::InvariantCulture)
+        $epoch = [long]$Window.reset_at
+        if ([double]::IsNaN($used) -or [double]::IsInfinity($used) -or $used -lt 0 -or $used -gt 100 -or $epoch -le 0) { return $null }
+        $reset = [DateTimeOffset]::FromUnixTimeSeconds($epoch).ToLocalTime()
+        $resetText = if ($reset.Date -eq [DateTimeOffset]::Now.Date) {
+            $reset.ToString('HH:mm', [Globalization.CultureInfo]::InvariantCulture)
+        } else {
+            $reset.ToString('HH:mm on d MMM', [Globalization.CultureInfo]::InvariantCulture)
+        }
+        return [ordered]@{
+            status = 'ok'
+            remainingPercent = [int][Math]::Round(100.0 - $used, 0, [MidpointRounding]::AwayFromZero)
+            resetText = $resetText
+            resetEpochSeconds = $epoch
+        }
+    } catch { return $null }
+}
+
 function Get-CodexHome {
     if ($env:CODEX_HOME) { return $env:CODEX_HOME }
     if ($env:HOME) { return (Join-Path $env:HOME '.codex') }
@@ -34,7 +55,7 @@ try {
         try {
             $cache = Get-Content -LiteralPath $CachePath -Raw | ConvertFrom-Json
             $age = ([DateTime]::UtcNow - [datetime]$cache.fetchedAtUtc).TotalSeconds
-            if ($age -ge 0 -and $age -lt $cacheSeconds -and [int]$cache.schemaVersion -eq 2 -and [int]$cache.accountCount -eq $records.Count) {
+            if ($age -ge 0 -and $age -lt $cacheSeconds -and [int]$cache.schemaVersion -eq 4 -and [int]$cache.accountCount -eq $records.Count) {
                 Write-SafeResult $cache
                 exit 0
             }
@@ -57,6 +78,8 @@ try {
             $accountId = [string]$auth.tokens.account_id
             if (-not $token -or -not $accountId -or $accountId -cne [string]$record.chatgpt_account_id) { continue }
             $count = $null
+            $fiveHour = $null
+            $weekly = $null
             $paidUntil = $null
             $willRenew = $null
             $checkedAtUtc = $null
@@ -68,12 +91,20 @@ try {
                     $parsedCount = [int]$usage.rate_limit_reset_credits.available_count
                     if ($parsedCount -ge 0 -and $parsedCount -le 999) { $count = $parsedCount }
                 }
+                $fiveHour = Convert-ApiUsageWindow $usage.rate_limit.primary_window
+                $weekly = Convert-ApiUsageWindow $usage.rate_limit.secondary_window
             } catch { }
             try {
                 $uri = $subscriptionEndpoint + '?account_id=' + [Uri]::EscapeDataString($accountId)
                 $subscription = Invoke-RestMethod -Method Get -Uri $uri -Headers $headers -TimeoutSec 3
                 if ($subscription.is_active -eq $true -and [string]$subscription.plan_type -notmatch '^(?i:free)$' -and $subscription.active_until) {
                     $until = [DateTimeOffset]::Parse([string]$subscription.active_until, [Globalization.CultureInfo]::InvariantCulture)
+                    if ($subscription.is_delinquent -eq $true -and $subscription.grace_period_end_timestamp) {
+                        try {
+                            $graceEnd = [DateTimeOffset]::Parse([string]$subscription.grace_period_end_timestamp, [Globalization.CultureInfo]::InvariantCulture)
+                            if ($graceEnd -gt $until) { $until = $graceEnd }
+                        } catch { }
+                    }
                     if ($until.Year -ge 2020 -and $until.Year -le 2100) {
                         $paidUntil = $until.ToLocalTime().ToString('yyyy-MM-dd')
                         $checkedAtUtc = [DateTime]::UtcNow.ToString('o')
@@ -91,6 +122,8 @@ try {
             $items.Add([ordered]@{
                 email = $email
                 bankedResets = $count
+                fiveHour = $fiveHour
+                weekly = $weekly
                 paidUntil = $paidUntil
                 willRenew = $willRenew
                 checkedAtUtc = $checkedAtUtc
@@ -99,7 +132,7 @@ try {
         } catch { }
         finally { $usage = $null; $subscription = $null; $headers = $null; $auth = $null; $token = $null }
     }
-    $result = [ordered]@{ ok = $true; schemaVersion = 2; fetchedAtUtc = [DateTime]::UtcNow.ToString('o'); accountCount = $records.Count; accounts = @($items) }
+    $result = [ordered]@{ ok = $true; schemaVersion = 4; fetchedAtUtc = [DateTime]::UtcNow.ToString('o'); accountCount = $records.Count; accounts = @($items) }
     if ($CachePath) {
         try {
             $temporaryPath = $CachePath + '.tmp'

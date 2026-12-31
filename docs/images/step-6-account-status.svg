@@ -9,7 +9,7 @@
     <rect x="12" y="60" width="516" height="84" rx="9" fill="#1b3154"/>
     <rect x="13" y="68" width="3" height="68" rx="1" fill="#60a5fa"/>
     <text x="27" y="89" fill="#f8fafc" font-size="15" font-weight="600">alpha@example.com</text>
-    <text x="508" y="89" text-anchor="end" fill="#bfdbfe" font-size="12">Plus | 2 | Renews: 23 days left</text>
+    <text x="508" y="89" text-anchor="end" fill="#bfdbfe" font-size="12">Plus | 2 | 23 days left</text>
     <text x="27" y="119" fill="#78f0cf" font-size="13">5H 68% left | 14:30</text>
     <text x="278" y="119" fill="#78f0cf" font-size="13">7D 41% left | 10:00 10 Nov</text>
     <rect x="12" y="151" width="516" height="84" rx="9" fill="#172033"/>

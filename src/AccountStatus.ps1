@@ -1,7 +1,8 @@
 function Get-AccountEndSummary {
     param(
         [string]$EndDate,
-        [DateTimeOffset]$Now = [DateTimeOffset]::Now
+        [DateTimeOffset]$Now = [DateTimeOffset]::Now,
+        [switch]$ActivePaidSubscription
     )
 
     $result = [ordered]@{ daysText = 'End date unknown'; endDate = $null }
@@ -10,13 +11,33 @@ function Get-AccountEndSummary {
         $date = [DateTime]::ParseExact($EndDate, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
         $days = [int]($date.Date - $Now.LocalDateTime.Date).TotalDays
         $result.endDate = $EndDate
-        if ($days -lt 0) { $result.daysText = 'Expired'; return [pscustomobject]$result }
+        if ($days -lt 0) {
+            if ($ActivePaidSubscription) {
+                # An active subscription with a past period end is inconsistent.
+                # Do not present the period date as a confirmed account expiry.
+                $result.daysText = 'Date unavailable'
+                $result.endDate = $null
+            } else {
+                $result.daysText = 'Expired'
+            }
+            return [pscustomobject]$result
+        }
         if ($days -eq 0) { $result.daysText = 'Ends today'; return [pscustomobject]$result }
         $result.daysText = if ($days -eq 1) { '1 day left' } else { '{0} days left' -f $days }
     } catch {
         return [pscustomobject]@{ daysText = 'End date unknown'; endDate = $null }
     }
     return [pscustomobject]$result
+}
+
+function Get-AccountPlanLabel {
+    param(
+        [string]$Plan,
+        [string]$SubscriptionStatus
+    )
+
+    if ($SubscriptionStatus -eq 'not_paid') { return 'Free' }
+    return $Plan
 }
 
 function Test-SafeAccountEmail {

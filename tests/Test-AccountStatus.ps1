@@ -12,7 +12,12 @@ $summary = Get-AccountEndSummary -EndDate '2026-11-24' -Now $now
 Assert-Equal $summary.daysText '23 days left' 'Days until paid access ends'
 Assert-Equal (Get-AccountEndSummary -EndDate '' -Now $now).daysText 'End date unknown' 'Missing end date stays unknown'
 Assert-Equal (Get-AccountEndSummary -EndDate '2026-10-31' -Now $now).daysText 'Expired' 'Past date shows expired'
+Assert-Equal (Get-AccountEndSummary -EndDate '2026-10-31' -Now $now -ActivePaidSubscription).daysText 'Date unavailable' 'Stale active period does not appear expired'
+Assert-Equal (Get-AccountEndSummary -EndDate '2026-10-31' -Now $now -ActivePaidSubscription).endDate $null 'Stale active period has no trusted expiry date'
 Assert-Equal (Get-AccountEndSummary -EndDate 'invalid' -Now $now).daysText 'End date unknown' 'Invalid end date stays unknown'
+Assert-Equal (Get-AccountPlanLabel -Plan 'Plus' -SubscriptionStatus 'not_paid') 'Free' 'Confirmed unpaid account overrides a stale CLI plan'
+Assert-Equal (Get-AccountPlanLabel -Plan 'Plus' -SubscriptionStatus 'unavailable') 'Plus' 'Unknown subscription status preserves the CLI plan'
+Assert-Equal (Get-AccountPlanLabel -Plan 'Free' -SubscriptionStatus 'auth_error') 'Free' 'A CLI Free label survives an authentication error'
 
 $testPath = Join-Path ([IO.Path]::GetTempPath()) ('CodexUsageOverlay-SignedOut-{0}.json' -f $PID)
 if (Test-Path -LiteralPath $testPath) { throw 'Refusing to reuse a signed-out account test file.' }

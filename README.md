@@ -18,6 +18,8 @@ and every account already managed by `codex-auth`.
 - Warns at **20%**, **10%**, and **5%** remaining.
 - Stays above other windows without taking keyboard focus from Codex.
 - Opens a compact account panel when you click **CODEX**.
+- Offers a vertical side strip. On the right half of a monitor its account
+  panel opens left, and on the left half it opens right.
 - Shows usage and reset information for every locally signed-in account.
 - Shows available OpenAI-granted banked resets independently of dates. It reads
   each account's current paid-period end and renewal status directly from
@@ -29,8 +31,8 @@ and every account already managed by `codex-auth`.
 - Adds accounts with `codex-auth login --device-auth`.
 - Removes a selected local login only after a right-click and confirmation,
   using the exact `codex-auth remove <email>` command.
-- Keeps a signed-out email reminder after removal; click it to open OpenAI's
-  device login page and the matching one-time code, then choose that email.
+- Keeps a signed-out email reminder after removal; click it to start a device
+  login in a terminal, then open OpenAI's device page yourself when a code appears.
 - Starts automatically when the Codex desktop app opens.
 - Provides Refresh, Restart, Show/Hide, Autostart, and Exit controls in the
   Windows system tray.
@@ -137,16 +139,16 @@ remembers its last position.
 - **Switch:** click an inactive account row. The row is revalidated before the
   switch runs. Fully quit and reopen Codex afterward so the desktop app uses the
   new account.
-- **Add:** click **+ New login** and finish device authorization in the opened
-  terminal/browser flow.
+- **Add:** click **+ New login**. When the terminal displays a one-time code,
+  open the device page shown there yourself and finish authorization.
 - **Remove local login:** right-click an account, choose **Log out & remove**,
   review the selected email, and confirm. This removes only that local
   `codex-auth` login; it does not delete the online OpenAI account. The email
   remains as a signed-out reminder in the panel.
 - **Sign in again:** click a signed-out email. The overlay starts
-  `codex-auth login --device-auth`, opens
-  `https://auth.openai.com/codex/device`, and shows the one-time code in the
-  terminal. Enter the code, then select the displayed email in OpenAI's page.
+  `codex-auth login --device-auth` in a terminal. Once a one-time code appears,
+  open `https://auth.openai.com/codex/device` yourself, enter the code, then
+  select the displayed email in OpenAI's page.
   The device flow does not support preselecting an email or entering a password
   on behalf of the user. After successful sign-in, the reminder disappears
   when the account list refreshes.
@@ -156,12 +158,14 @@ remembers its last position.
   **Forget saved email**. This only removes the overlay reminder.
 - **Banked resets:** the plain number beside each plan is the available
   OpenAI-granted reset count. It is independent of the account end date. `--`
-  means the count could not be read. The count is refreshed at most every five
-  minutes.
+  means the count could not be read. Automatic refreshes reuse the account
+  status cache for up to five minutes; clicking **Refresh** queries it again.
 - **Paid period:** the overlay requests the live subscription date from OpenAI.
-  If renewal is on, the row says `Renews: ...`; if renewal is off, it shows days
-  left until the current paid access ends. An authorization error shows
+  The row shows the days until the current paid period ends; automatic renewal
+  may extend access beyond that date. An authorization error shows
   `Sign in to update` rather than an old date.
+  When OpenAI confirms the account has no active paid subscription, the plan
+  label shows `Free` even if the local `codex-auth` plan label is stale.
 - **End date override:** click the date beside an email, or right-click the row
   and choose **Set end date...**. Enter the date paid access actually ends in
   the separate Year, Month, and Day boxes. The live OpenAI date takes precedence;
@@ -179,6 +183,7 @@ Right-click the overlay icon in the Windows system tray for:
 
 - Show/Hide overlay
 - Show/Hide accounts
+- Vertical layout (toggle between the side strip and horizontal bar)
 - Refresh now
 - Move to top-right
 - Enable or disable automatic startup with Codex
@@ -186,6 +191,12 @@ Right-click the overlay icon in the Windows system tray for:
 - Exit
 
 If you exit the overlay, open it again from the Desktop or Start Menu shortcut.
+The layout choice and strip position are saved for the next launch. In vertical
+layout, click **CODEX** to open the account panel beside the strip. Use the
+direction arrow on either bar to switch layouts. Drag the small grip to move
+the overlay; **CODEX** turns to read downward on the right and upward on the
+left. The panel opens toward the monitor center and closes when you click
+elsewhere. The slim vertical strip places each countdown on short lines.
 
 ## Configuration
 
